@@ -28,23 +28,27 @@ pipeline {
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
-            steps {
-                echo "Building image tagged with Build #${BUILD_NUMBER} and latest..."
+       stage('3. Build & Tag Docker Image') {
+    steps {
+        echo "Building Docker image..."
 
-                bat "\"${DOCKER}\" build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
-            }
-        }
+        bat '''
+        "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t localhost:5000/student-demo-app:%BUILD_NUMBER% -t localhost:5000/student-demo-app:latest .
+        '''
+    }
+}
 
-        stage('4. Push Image to Registry') {
-            steps {
-                echo "Pushing versioned and latest tags to local registry..."
+     stage('4. Push Image to Registry') {
+    steps {
+        echo "Pushing Docker image..."
 
-                bat "\"${DOCKER}\" push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+        bat '''
+        "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push localhost:5000/student-demo-app:%BUILD_NUMBER%
 
-                bat "\"${DOCKER}\" push ${REGISTRY}/${IMAGE_NAME}:latest"
-            }
-        }
+        "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push localhost:5000/student-demo-app:latest
+        '''
+    }
+}
     }
 
     post {
