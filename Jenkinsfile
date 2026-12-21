@@ -1,5 +1,4 @@
 
-
 pipeline {
     agent any
 
@@ -9,7 +8,7 @@ pipeline {
 
         PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
 
-        DOCKER = "C:\\Users\\JANYA GOWDA\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
+        DOCKER = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -28,32 +27,47 @@ pipeline {
             }
         }
 
-       stage('3. Build & Tag Docker Image') {
-    steps {
-        echo "Building Docker image..."
+        stage('3. Build & Tag Docker Image') {
+            steps {
+                echo "Building Docker image..."
 
-        bat '''
-        "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t localhost:5000/student-demo-app:%BUILD_NUMBER% -t localhost:5000/student-demo-app:latest .
-        '''
-    }
-}
+                bat '''
+                "%DOCKER%" build -t localhost:5000/student-demo-app:%BUILD_NUMBER% -t localhost:5000/student-demo-app:latest .
+                '''
+            }
+        }
 
-     stage('4. Push Image to Registry') {
-    steps {
-        echo "Pushing Docker image..."
+        stage('4. Push Image to Registry') {
+            steps {
+                echo "Pushing Docker image..."
 
-        bat '''
-        "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push localhost:5000/student-demo-app:%BUILD_NUMBER%
+                bat '''
+                "%DOCKER%" push localhost:5000/student-demo-app:%BUILD_NUMBER%
 
-        "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push localhost:5000/student-demo-app:latest
-        '''
-    }
-}
+                "%DOCKER%" push localhost:5000/student-demo-app:latest
+                '''
+            }
+        }
+
+        stage('5. Deploy Container') {
+            steps {
+                echo "Deploying Flask Application..."
+
+                bat '''
+                "%DOCKER%" rm -f student-container 2>NUL
+
+                "%DOCKER%" run -d --name student-container -p 5001:5000 localhost:5000/student-demo-app:latest
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
+            echo "Pipeline succeeded!"
+            echo "Docker image pushed successfully."
+            echo "Flask application deployed successfully."
+            echo "Open application at http://localhost:5001"
         }
 
         failure {
